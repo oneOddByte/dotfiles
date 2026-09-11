@@ -120,7 +120,7 @@ function M.compile_and_run()
         elseif is_video then
             vim.fn.jobstart({ "xdg-open", file }, { detach = true })
             return
-        elseif ext == "pdf" then
+        elseif ext == "pdf" or ext == "html" then
             vim.fn.jobstart({ "xdg-open", file }, { detach = true })
             return
         elseif ext == "xlsx" or ext == "docx" or ext == "csv" then

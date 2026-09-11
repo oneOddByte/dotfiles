@@ -1,6 +1,8 @@
 cursor-color = #a8a6b8
 config-file = ~/.config/ghostty/ghostty_colors.conf
 
+background-blur = true
+
 # --- MODERN RENDERING (The "Magic" Flags) ---
 # 'no-hinting' usually gives the most modern, smooth look on Linux
 # 'no-bitmap' prevents ugly pixelated fallback fonts
@@ -13,8 +15,10 @@ font-feature = "+liga"
 # [ JETBRAINS MONO ]
 # This is generally considered the most modern looking terminal font
 font-family = "JetBrains Mono"
-font-style = "Medium"
-adjust-cell-height = 5%
+font-style = "SemiBold"
+#adjust-cell-height = 25%
+#adjust-cell-width = 3%
+adjust-cell-height = 10%
 
 # [ ROBOTO MONO ]
 #font-family = "Roboto Mono"
@@ -87,3 +91,5 @@ window-padding-y = 10, 0
 #cursor-color = #bbbac1
 #selection-background = #323334
 #selection-foreground = #bbc7b1
+
+

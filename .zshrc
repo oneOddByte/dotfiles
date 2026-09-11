@@ -81,6 +81,7 @@ alias ftp='lftp'
 alias todo='vi ~/tasks/todo.md'
 alias idea='vi ~/tasks/idea.md'
 alias leet='vi ~/tasks/leet.md'
+alias neet='vi ~/tasks/neet.md'
 alias tt='onlyoffice-desktopeditors ~/tt.xlsx'
 
 alias wificon='nmcli device wifi connect'

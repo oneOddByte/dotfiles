@@ -42,6 +42,7 @@ config_items=(
   "dunst"
   "avizo"
   "codeforces_test.sh"
+    "kitty"
 )
 
 # Ensure ~/.config exists
