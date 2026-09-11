@@ -1,5 +1,7 @@
 local M = {}
 
+local extractor_script = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h") .. "/doc_extractor.py"
+
 -- Standard Zeal docset locations
 local docset_dirs = {
     vim.fn.expand("~/.local/share/Zeal/Zeal/docsets"),
@@ -31,6 +33,8 @@ local ft_docset_map = {
     zsh = { "Bash" },
     java = { "Java", "Java_SE8", "Java_SE11", "Java_SE17", "Java_SE21" },
 }
+
+local float_state = { win = nil, buf = nil }
 
 -- Discover all installed Zeal docsets
 function M.get_installed_docsets()
@@ -83,13 +87,14 @@ function M.find_in_docsets(query, docsets)
     local sanitized = query:gsub("'", "''")
 
     for _, ds in ipairs(docsets) do
-        -- 1. Exact match first
+        -- 1. Exact match
         local sql_exact = string.format("SELECT name, type, path FROM searchIndex WHERE name = '%s' LIMIT 1;", sanitized)
         local out = vim.fn.systemlist({ "sqlite3", "-list", "-separator", "|", ds.db_path, sql_exact })
         if vim.v.shell_error == 0 and #out > 0 and out[1] ~= "" then
             local parts = vim.split(out[1], "|", { plain = true })
             return {
                 docset = ds.name,
+                docset_path = ds.path,
                 name = parts[1] or query,
                 type = parts[2] or "",
                 path = parts[3] or "",
@@ -97,13 +102,29 @@ function M.find_in_docsets(query, docsets)
             }
         end
 
-        -- 2. Prefix match if exact match not found
+        -- 2. Case-insensitive exact match
+        local sql_nocase = string.format("SELECT name, type, path FROM searchIndex WHERE name = '%s' COLLATE NOCASE LIMIT 1;", sanitized)
+        local out_nocase = vim.fn.systemlist({ "sqlite3", "-list", "-separator", "|", ds.db_path, sql_nocase })
+        if vim.v.shell_error == 0 and #out_nocase > 0 and out_nocase[1] ~= "" then
+            local parts = vim.split(out_nocase[1], "|", { plain = true })
+            return {
+                docset = ds.name,
+                docset_path = ds.path,
+                name = parts[1] or query,
+                type = parts[2] or "",
+                path = parts[3] or "",
+                exact = true,
+            }
+        end
+
+        -- 3. Prefix match
         local sql_like = string.format("SELECT name, type, path FROM searchIndex WHERE name LIKE '%s%%' LIMIT 1;", sanitized)
         local out_like = vim.fn.systemlist({ "sqlite3", "-list", "-separator", "|", ds.db_path, sql_like })
         if vim.v.shell_error == 0 and #out_like > 0 and out_like[1] ~= "" then
             local parts = vim.split(out_like[1], "|", { plain = true })
             return {
                 docset = ds.name,
+                docset_path = ds.path,
                 name = parts[1] or query,
                 type = parts[2] or "",
                 path = parts[3] or "",
@@ -115,24 +136,123 @@ function M.find_in_docsets(query, docsets)
     return nil
 end
 
--- Open query in Zeal
-function M.open_zeal(query, docset_prefix)
-    if vim.fn.executable("zeal") ~= 1 then
-        vim.notify("Zeal is not installed or not in PATH", vim.log.levels.WARN)
-        return false
+-- Extract markdown documentation from docset HTML using python extractor
+function M.extract_markdown(docset_path, rel_path)
+    if vim.fn.executable("python3") ~= 1 or vim.fn.filereadable(extractor_script) ~= 1 then
+        return nil
     end
 
-    local arg = query
-    if docset_prefix and docset_prefix ~= "" then
-        arg = string.format("dash-plugin://keys=%s&query=%s", docset_prefix, query)
+    local lines = vim.fn.systemlist({ "python3", extractor_script, docset_path, rel_path })
+    if vim.v.shell_error == 0 and #lines > 0 then
+        return table.concat(lines, "\n")
     end
-
-    vim.fn.jobstart({ "zeal", arg }, { detach = true })
-    vim.notify("📖 Zeal docs: " .. (docset_prefix and (docset_prefix .. " → ") or "") .. query, vim.log.levels.INFO)
-    return true
+    return nil
 end
 
--- Fallback to man or cppman
+-- Display documentation in a floating window inside Neovim
+function M.show_doc_float(content, title)
+    -- Close existing float if open
+    if float_state.win and vim.api.nvim_win_is_valid(float_state.win) then
+        pcall(vim.api.nvim_win_close, float_state.win, true)
+    end
+
+    local lines
+    if type(content) == "table" then
+        lines = content
+    else
+        lines = vim.split(content or "No documentation found", "\n", { plain = true })
+    end
+
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.bo[buf].buftype = "nofile"
+    vim.bo[buf].bufhidden = "wipe"
+    vim.bo[buf].filetype = "markdown"
+    vim.bo[buf].swapfile = false
+
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.bo[buf].modifiable = false
+
+    local width = math.min(100, math.floor(vim.o.columns * 0.85))
+    local height = math.min(32, math.max(12, math.floor(vim.o.lines * 0.75)))
+    local row = math.floor((vim.o.lines - height) / 2)
+    local col = math.floor((vim.o.columns - width) / 2)
+
+    local win = vim.api.nvim_open_win(buf, true, {
+        relative = "editor",
+        width = width,
+        height = height,
+        row = row,
+        col = col,
+        style = "minimal",
+        border = "rounded",
+        title = " " .. (title or "Documentation") .. " ",
+        title_pos = "center",
+        focusable = true,
+    })
+
+    vim.wo[win].wrap = true
+    vim.wo[win].linebreak = true
+    vim.wo[win].cursorline = true
+    vim.wo[win].conceallevel = 2
+
+    float_state = { win = win, buf = buf }
+
+    -- Keymaps for floating window
+    local bopts = { buffer = buf, noremap = true, silent = true }
+    vim.keymap.set("n", "q", function()
+        if vim.api.nvim_win_is_valid(win) then
+            vim.api.nvim_win_close(win, true)
+        end
+    end, bopts)
+    vim.keymap.set("n", "<Esc>", function()
+        if vim.api.nvim_win_is_valid(win) then
+            vim.api.nvim_win_close(win, true)
+        end
+    end, bopts)
+    vim.keymap.set("n", "J", "5j", bopts)
+    vim.keymap.set("n", "K", "5k", bopts)
+    vim.keymap.set("n", "<C-d>", "<C-d>", bopts)
+    vim.keymap.set("n", "<C-u>", "<C-u>", bopts)
+end
+
+-- Open manual in a floating terminal inside Neovim
+function M.open_terminal_doc(cmd_str, title)
+    local width = math.min(100, math.floor(vim.o.columns * 0.85))
+    local height = math.min(32, math.max(12, math.floor(vim.o.lines * 0.75)))
+    local row = math.floor((vim.o.lines - height) / 2)
+    local col = math.floor((vim.o.columns - width) / 2)
+
+    local buf = vim.api.nvim_create_buf(false, true)
+    local win = vim.api.nvim_open_win(buf, true, {
+        relative = "editor",
+        width = width,
+        height = height,
+        row = row,
+        col = col,
+        style = "minimal",
+        border = "rounded",
+        title = " " .. (title or "Manual") .. " ",
+        title_pos = "center",
+        focusable = true,
+    })
+
+    vim.fn.termopen(cmd_str)
+    vim.cmd("startinsert")
+
+    local bopts = { buffer = buf, noremap = true, silent = true }
+    vim.keymap.set("n", "q", function()
+        if vim.api.nvim_win_is_valid(win) then
+            vim.api.nvim_win_close(win, true)
+        end
+    end, bopts)
+    vim.keymap.set("t", "<Esc><Esc>", function()
+        if vim.api.nvim_win_is_valid(win) then
+            vim.api.nvim_win_close(win, true)
+        end
+    end, bopts)
+end
+
+-- Check if cppman or man knows the symbol
 function M.try_man_or_cppman(query, ft)
     ft = ft or vim.bo.filetype
 
@@ -140,20 +260,16 @@ function M.try_man_or_cppman(query, ft)
     if (ft == "cpp" or ft == "c" or ft == "cuda" or ft == "cu" or ft == "cuh") and vim.fn.executable("cppman") == 1 then
         local out = vim.fn.systemlist({ "cppman", "-f", query })
         if vim.v.shell_error == 0 and #out > 0 and not out[1]:match("error:") and not out[1]:match("No manual entry") then
-            vim.cmd("split")
-            vim.cmd("terminal cppman " .. query)
-            vim.cmd("startinsert")
+            M.open_terminal_doc("cppman " .. query, "cppman: " .. query)
             return true
         end
     end
 
-    -- Try man (section 3, 2, 1)
+    -- Try man (sections 3, 2, 1)
     if vim.fn.executable("man") == 1 then
         local man_path = vim.fn.systemlist({ "man", "-w", query })
         if vim.v.shell_error == 0 and #man_path > 0 and vim.fn.filereadable(man_path[1]) == 1 then
-            vim.cmd("split")
-            vim.cmd("terminal man " .. query)
-            vim.cmd("startinsert")
+            M.open_terminal_doc("man " .. query, "man: " .. query)
             return true
         end
     end
@@ -161,7 +277,7 @@ function M.try_man_or_cppman(query, ft)
     return false
 end
 
--- Fallback to web search
+-- Web fallback
 function M.open_web(query, ft)
     ft = ft or vim.bo.filetype
     local url
@@ -181,11 +297,11 @@ function M.open_web(query, ft)
         vim.fn.jobstart({ "xdg-open", url }, { detach = true })
         vim.notify("🌐 Web doc fallback: " .. url, vim.log.levels.INFO)
     else
-        vim.notify("Open in browser: " .. url, vim.log.levels.INFO)
+        vim.notify("Documentation URL: " .. url, vim.log.levels.INFO)
     end
 end
 
--- Smart Fallback Pipeline
+-- Smart Fallback Pipeline (all inside Neovim!)
 function M.smart_lookup(query)
     query = (query and query ~= "") and query or M.get_selected_or_cursor_word()
     if not query or query == "" then
@@ -196,7 +312,7 @@ function M.smart_lookup(query)
     local ft = vim.bo.filetype
     local installed = M.get_installed_docsets()
 
-    -- Identify relevant docsets based on filetype
+    -- Filter docsets relevant to current filetype
     local target_keys = ft_docset_map[ft] or {}
     local relevant_docsets = {}
     local other_docsets = {}
@@ -215,28 +331,22 @@ function M.smart_lookup(query)
         end
     end
 
-    -- 1. Check Zeal relevant docsets first (e.g. CUDA / C++)
+    -- Priority 1: Check Zeal Docsets & render directly in Neovim floating preview
     local result = M.find_in_docsets(query, relevant_docsets)
-
-    -- If not found in relevant docsets, search remaining installed docsets
     if not result and #other_docsets > 0 then
         result = M.find_in_docsets(query, other_docsets)
     end
 
     if result then
-        M.open_zeal(query, result.docset)
-        return
+        local md = M.extract_markdown(result.docset_path, result.path)
+        if md and md ~= "" then
+            local title = string.format("📖 %s: %s [%s]", result.docset, result.name, result.type)
+            M.show_doc_float(md, title)
+            return
+        end
     end
 
-    -- Special case for CUDA: if in a cuda file and CUDA docsets are installed,
-    -- open Zeal with the CUDA docset prefix anyway (handles fuzzy / guide searches)
-    if (ft == "cuda" or ft == "cu" or ft == "cuh") and #relevant_docsets > 0 then
-        local prefix = relevant_docsets[1].name
-        M.open_zeal(query, prefix)
-        return
-    end
-
-    -- 2. Fallback to LSP Hover if active
+    -- Priority 2: Fallback to LSP Hover inside Neovim
     local clients = {}
     if vim.lsp.get_clients then
         clients = vim.lsp.get_clients({ bufnr = 0 })
@@ -245,22 +355,20 @@ function M.smart_lookup(query)
     end
 
     if #clients > 0 then
-        vim.notify("Zeal: symbol not found → Fallback: LSP Hover", vim.log.levels.INFO)
         vim.lsp.buf.hover()
         return
     end
 
-    -- 3. Fallback to cppman / man
+    -- Priority 3: Fallback to cppman / man inside Neovim floating terminal
     if M.try_man_or_cppman(query, ft) then
-        vim.notify("Zeal/LSP unavailable → Opened manual for: " .. query, vim.log.levels.INFO)
         return
     end
 
-    -- 4. Fallback to Web Documentation
+    -- Priority 4: Web fallback
     M.open_web(query, ft)
 end
 
--- Telescope Picker for Zeal Docsets
+-- Telescope Zeal Picker with live Markdown preview
 function M.telescope_zeal(opts)
     opts = opts or {}
     local pickers = require("telescope.pickers")
@@ -269,6 +377,7 @@ function M.telescope_zeal(opts)
     local actions = require("telescope.actions")
     local action_state = require("telescope.actions.state")
     local entry_display = require("telescope.pickers.entry_display")
+    local previewers = require("telescope.previewers")
 
     local docsets = M.get_installed_docsets()
     if #docsets == 0 then
@@ -289,6 +398,7 @@ function M.telescope_zeal(opts)
                         type = parts[2],
                         path = parts[3],
                         docset = ds.name,
+                        docset_path = ds.path,
                     })
                 end
             end
@@ -317,6 +427,19 @@ function M.telescope_zeal(opts)
         })
     end
 
+    local doc_previewer = previewers.new_buffer_previewer({
+        title = "Documentation Preview",
+        define_preview = function(self, entry, status)
+            local md = M.extract_markdown(entry.value.docset_path, entry.value.path)
+            local lines = vim.split(md or "No preview available", "\n", { plain = true })
+            vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, lines)
+            vim.bo[self.state.bufnr].filetype = "markdown"
+            vim.wo[self.state.winid].wrap = true
+            vim.wo[self.state.winid].linebreak = true
+            vim.wo[self.state.winid].conceallevel = 2
+        end,
+    })
+
     pickers.new(opts, {
         prompt_title = string.format("Zeal Docsets (%d symbols)", #items),
         finder = finders.new_table({
@@ -329,13 +452,16 @@ function M.telescope_zeal(opts)
                 }
             end,
         }),
+        previewer = doc_previewer,
         sorter = conf.generic_sorter(opts),
         attach_mappings = function(prompt_bufnr, map)
             actions.select_default:replace(function()
                 actions.close(prompt_bufnr)
                 local selection = action_state.get_selected_entry()
                 if selection and selection.value then
-                    M.open_zeal(selection.value.name, selection.value.docset)
+                    local md = M.extract_markdown(selection.value.docset_path, selection.value.path)
+                    local title = string.format("📖 %s: %s [%s]", selection.value.docset, selection.value.name, selection.value.type)
+                    M.show_doc_float(md, title)
                 end
             end)
             return true
@@ -343,7 +469,7 @@ function M.telescope_zeal(opts)
     }):find()
 end
 
--- Setup user commands
+-- User commands
 vim.api.nvim_create_user_command("Doc", function(opts)
     local query = opts.args
     if query and query ~= "" then
@@ -351,23 +477,7 @@ vim.api.nvim_create_user_command("Doc", function(opts)
     else
         M.smart_lookup()
     end
-end, { nargs = "?", desc = "Smart documentation lookup with Zeal/LSP/Man/Web fallback" })
-
-vim.api.nvim_create_user_command("Zeal", function(opts)
-    local query = opts.args
-    if query and query ~= "" then
-        local ft = vim.bo.filetype
-        local target_keys = ft_docset_map[ft] or {}
-        local prefix = target_keys[1]
-        M.open_zeal(query, prefix)
-    else
-        local word = M.get_selected_or_cursor_word()
-        local ft = vim.bo.filetype
-        local target_keys = ft_docset_map[ft] or {}
-        local prefix = target_keys[1]
-        M.open_zeal(word, prefix)
-    end
-end, { nargs = "?", desc = "Open query in Zeal" })
+end, { nargs = "?", desc = "Smart documentation lookup (inside Neovim float)" })
 
 vim.api.nvim_create_user_command("DocWeb", function(opts)
     local query = (opts.args and opts.args ~= "") and opts.args or M.get_selected_or_cursor_word()
@@ -376,6 +486,6 @@ end, { nargs = "?", desc = "Search online documentation" })
 
 vim.api.nvim_create_user_command("DocTelescope", function()
     M.telescope_zeal()
-end, { desc = "Fuzzy find docset symbols with Telescope" })
+end, { desc = "Fuzzy find docset symbols with live Markdown preview in Telescope" })
 
 return M

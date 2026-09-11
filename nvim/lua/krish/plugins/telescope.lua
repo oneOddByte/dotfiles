@@ -84,15 +84,14 @@ return {
             { desc = "Current Buffer Fuzzy Find" }
         )
 
-        -- Zeal Docsets
+        -- Documentation search
         keymap.set("n", "<leader>fz", function()
             require("krish.core.docs").telescope_zeal()
-        end, { desc = "Find in Zeal docsets (Telescope)" })
+        end, { desc = "Search Docsets with Telescope Preview" })
 
         keymap.set({ "n", "v" }, "<leader>fZ", function()
-            local docs = require("krish.core.docs")
-            docs.open_zeal(docs.get_selected_or_cursor_word())
-        end, { desc = "Open in Zeal" })
+            require("krish.core.docs").smart_lookup()
+        end, { desc = "Doc lookup under cursor (Float)" })
 
         --
         --
