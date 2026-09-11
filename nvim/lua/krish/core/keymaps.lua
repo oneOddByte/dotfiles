@@ -13,7 +13,9 @@ keymap.set("i", "fj", "<ESC>", { desc = "Exit insert mode", noremap = true, sile
 keymap.set("n", "J", "5j", { desc = "Down 5 lines", noremap = true, silent = true })
 keymap.set("n", "K", "5k", { desc = "Up 5 lines", noremap = true, silent = true })
 keymap.set("n", "<leader>J", "J", { desc = "Join lines", noremap = true, silent = true })
-keymap.set("n", "<leader>K", "K", { desc = "", noremap = true, silent = true })
+keymap.set({ "n", "v" }, "<leader>K", function()
+	require("krish.core.docs").smart_lookup()
+end, { desc = "Smart doc lookup (Zeal/LSP/Man/Web)", noremap = true, silent = true })
 
 -- keymap.set("n", "<C-j>", "<C-d>zz", { desc = "Down a page", noremap = true, silent = true })
 -- keymap.set("n", "<C-k>", "<C-u>zz", { desc = "Up a page", noremap = true, silent = true })

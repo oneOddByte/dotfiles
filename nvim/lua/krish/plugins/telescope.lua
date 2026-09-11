@@ -5,8 +5,8 @@ end
 
 return {
     "nvim-telescope/telescope.nvim",
+    event = "VeryLazy",
     cmd = "Telescope",
-    keys = { "<leader>fj", "<cmd>Telescope find_files<cr>", desc = "Fuzzy find files in cwd" },
 
     branch = "0.1.x",
 
@@ -77,14 +77,22 @@ return {
             vim.cmd("startinsert") -- auto enter insert mode in terminal
         end, { noremap = true, silent = true, desc = "man page" })
 
-        -- keymap.set("n", "<leader>fD", "<cmd>Telescope lsp_document_symbols<cr>", { desc = "Find document symbols" })
-
         keymap.set(
             "n",
             "<leader>fs",
             "<cmd>Telescope current_buffer_fuzzy_find<cr>",
             { desc = "Current Buffer Fuzzy Find" }
         )
+
+        -- Zeal Docsets
+        keymap.set("n", "<leader>fz", function()
+            require("krish.core.docs").telescope_zeal()
+        end, { desc = "Find in Zeal docsets (Telescope)" })
+
+        keymap.set({ "n", "v" }, "<leader>fZ", function()
+            local docs = require("krish.core.docs")
+            docs.open_zeal(docs.get_selected_or_cursor_word())
+        end, { desc = "Open in Zeal" })
 
         --
         --
