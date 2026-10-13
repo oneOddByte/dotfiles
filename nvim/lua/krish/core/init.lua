@@ -1,3 +1,4 @@
+require("krish.core.large_file") -- must be first: registers BufReadPre guard before foldmethod is set
 require("krish.core.options")
 require("krish.core.keymaps")
 require("krish.core.compile_run")

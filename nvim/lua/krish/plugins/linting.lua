@@ -32,6 +32,11 @@ return {
 		vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
 			group = lint_augroup,
 			callback = function()
+				-- Don't lint large files: spawning a linter against a 1+ GB
+				-- file would OOM the linter process.
+				if vim.b.large_file then
+					return
+				end
 				lint.try_lint()
 			end,
 		})

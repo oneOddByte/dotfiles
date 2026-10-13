@@ -11,7 +11,12 @@ return {
 		init = function()
 			-- Enable highlighting + indentation for every filetype
 			vim.api.nvim_create_autocmd("FileType", {
-				callback = function()
+				callback = function(ev)
+					-- Skip Tree-sitter entirely for large files: the CST alone
+					-- can use 20× the file size in RAM and will OOM on 1+ GB files.
+					if vim.b[ev.buf].large_file then
+						return
+					end
 					pcall(vim.treesitter.start)
 					vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 				end,

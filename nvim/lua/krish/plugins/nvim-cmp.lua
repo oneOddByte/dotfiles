@@ -100,12 +100,15 @@ return {
 				["<Tab>"] = cmp.mapping.confirm({ select = false }), -- Keep your existing Tab behavior
 			}),
 			-- sources for autocompletion
-			sources = cmp.config.sources({
+			sources = cmp.config.sources(vim.tbl_filter(function(s)
+				return s ~= nil
+			end, {
 				{ name = "nvim_lsp" },
 				{ name = "luasnip" }, -- snippets
-				{ name = "buffer" }, -- text within current buffer
+				-- Skip buffer indexing on large files: 40M+ lines would fill LuaJIT heap.
+				not vim.b.large_file and { name = "buffer" } or nil,
 				{ name = "path" }, -- file system paths
-			}),
+			})),
 
 			exclude = { "java " },
 
