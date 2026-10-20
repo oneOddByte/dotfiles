@@ -50,20 +50,37 @@ end
 
 local function detect_terminal()
 	if os.getenv("TMUX") then
-		local handle = io.popen("tmux display-message -p '#{client_termname} #{client_termtype}' 2>/dev/null")
+		local pane = os.getenv("TMUX_PANE")
+		local tmux_cmd = pane
+				and string.format(
+					"tmux display-message -p -t %s '#{client_termname} #{client_termtype}' 2>/dev/null",
+					vim.fn.shellescape(pane)
+				)
+			or "tmux display-message -p '#{client_termname} #{client_termtype}' 2>/dev/null"
+		local handle = io.popen(tmux_cmd)
 		if handle then
 			local result = handle:read("*a"):lower()
 			handle:close()
-			if result:find("ghostty") then
-				return "ghostty"
-			elseif result:find("kitty") then
+			if result:find("kitty") then
 				return "kitty"
+			elseif result:find("ghostty") then
+				return "ghostty"
 			end
 		end
 	end
 
 	local term_program = (os.getenv("TERM_PROGRAM") or ""):lower()
 	local term = (os.getenv("TERM") or ""):lower()
+
+	if
+		os.getenv("KITTY_PID")
+		or os.getenv("KITTY_WINDOW_ID")
+		or os.getenv("KITTY_INSTALLATION_DIR")
+		or term:find("kitty")
+		or term_program == "kitty"
+	then
+		return "kitty"
+	end
 
 	if
 		os.getenv("GHOSTTY_RESOURCES_DIR")
@@ -74,40 +91,99 @@ local function detect_terminal()
 		return "ghostty"
 	end
 
-	if
-		os.getenv("KITTY_PID")
-		or os.getenv("KITTY_WINDOW_ID")
-		or os.getenv("KITTY_INSTALLATION_DIR")
-		or term:find("kitty")
-	then
-		return "kitty"
+	return "unknown"
+end
+
+local function open_image_terminal(file)
+	quit_process()
+
+	local width = math.floor(vim.o.columns * 0.85)
+	local height = math.floor(vim.o.lines * 0.85)
+	local row = math.floor((vim.o.lines - height) / 2)
+	local col = math.floor((vim.o.columns - width) / 2)
+
+	local buf = vim.api.nvim_create_buf(false, true)
+	local win = vim.api.nvim_open_win(buf, true, {
+		relative = "editor",
+		width = width,
+		height = height,
+		row = row,
+		col = col,
+		style = "minimal",
+		border = "rounded",
+		title = " " .. vim.fn.fnamemodify(file, ":t") .. " [image] ",
+		title_pos = "center",
+		focusable = true,
+	})
+
+	state.buf = buf
+	state.win = win
+	state.visible = true
+
+	local cmd = {
+		"chafa",
+		"--format=symbols",
+		"--symbols=all",
+		"-c",
+		"full",
+		string.format("--size=%dx%d", width - 2, height - 2),
+		file,
+	}
+
+	local job_id = vim.fn.termopen(cmd, {
+		on_exit = function()
+			if vim.api.nvim_win_is_valid(win) and vim.api.nvim_buf_is_valid(buf) then
+				vim.api.nvim_win_set_cursor(win, { 1, 0 })
+			end
+		end,
+	})
+	state.job_id = job_id
+
+	local opts = { buffer = buf, silent = true, nowait = true }
+	local close = function()
+		quit_process()
 	end
 
-	return "unknown"
+	vim.keymap.set({ "n", "t" }, "q", close, opts)
+	vim.keymap.set({ "n", "t" }, "<Esc>", close, opts)
+	vim.keymap.set({ "n", "t" }, "<leader>rr", close, opts)
+
+	-- Window resize keymaps
+	vim.keymap.set({ "n", "t" }, "<C-Up>", function()
+		if state.win and vim.api.nvim_win_is_valid(state.win) then
+			vim.api.nvim_win_set_height(state.win, vim.api.nvim_win_get_height(state.win) - 1)
+		end
+	end, opts)
+
+	vim.keymap.set({ "n", "t" }, "<C-Down>", function()
+		if state.win and vim.api.nvim_win_is_valid(state.win) then
+			vim.api.nvim_win_set_height(state.win, vim.api.nvim_win_get_height(state.win) + 1)
+		end
+	end, opts)
+
+	vim.keymap.set({ "n", "t" }, "<C-Left>", function()
+		if state.win and vim.api.nvim_win_is_valid(state.win) then
+			vim.api.nvim_win_set_width(state.win, vim.api.nvim_win_get_width(state.win) - 2)
+		end
+	end, opts)
+
+	vim.keymap.set({ "n", "t" }, "<C-Right>", function()
+		if state.win and vim.api.nvim_win_is_valid(state.win) then
+			vim.api.nvim_win_set_width(state.win, vim.api.nvim_win_get_width(state.win) + 2)
+		end
+	end, opts)
 end
 
 local function view_image(file)
 	local term = detect_terminal()
 
-	if term == "kitty" then
-		local icat_cmd = vim.fn.executable("kitten") == 1 and "kitten icat"
-			or (vim.fn.executable("kitty") == 1 and "kitty +kitten icat" or nil)
-		if icat_cmd then
-			-- Display picture with Kitty's image protocol, hold until any keypress, then clear
-			local cmd = string.format(
-				"clear && %s --hold %s; %s --clear 2>/dev/null; printf '\\033_Ga=d,d=A\\033\\\\'",
-				icat_cmd,
-				vim.fn.shellescape(file),
-				icat_cmd
-			)
-			vim.cmd("silent !" .. cmd)
-			vim.cmd("redraw!")
-			return
-		end
+	if term == "ghostty" then
+		vim.fn.jobstart({ "xdg-open", file }, { detach = true })
+		return
 	end
 
-	-- Ghostty or fallback when kitty/icat not available: open with xdg-open
-	vim.fn.jobstart({ "xdg-open", file }, { detach = true })
+	-- Kitty or other: display in floating mini terminal
+	open_image_terminal(file)
 end
 
 function M.compile_and_run()
