@@ -97,6 +97,27 @@ end
 local function open_image_terminal(file)
 	quit_process()
 
+	local pane = os.getenv("TMUX_PANE")
+	local tmux = os.getenv("TMUX")
+
+	if tmux then
+		local filename = vim.fn.fnamemodify(file, ":t")
+		local title = string.format(" %s [image] ", filename)
+		local target = pane and string.format("-t %s ", vim.fn.shellescape(pane)) or ""
+		local inner_cmd = string.format(
+			"chafa --format=kitty --passthrough=tmux --align mid,mid %s; read -n 1 -s -r; printf '\\033Ptmux;\\033\\033_Ga=d,d=a\\033\\033\\\\\\033\\\\'",
+			vim.fn.shellescape(file)
+		)
+		local popup_cmd = string.format(
+			"tmux display-popup %s-E -b rounded -w 85%% -h 85%% -T %s %s",
+			target,
+			vim.fn.shellescape(title),
+			vim.fn.shellescape(string.format("sh -c %s", vim.fn.shellescape(inner_cmd)))
+		)
+		vim.fn.jobstart(popup_cmd, { detach = true })
+		return
+	end
+
 	local width = math.floor(vim.o.columns * 0.85)
 	local height = math.floor(vim.o.lines * 0.85)
 	local row = math.floor((vim.o.lines - height) / 2)
