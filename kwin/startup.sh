@@ -1,1 +1,1 @@
-tmux
+exec tmux

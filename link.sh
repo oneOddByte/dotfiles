@@ -14,7 +14,7 @@ backup_and_link() {
     mv "$dest" "${dest}.backup"
   fi
 
-  ln -sf "$src" "$dest"
+  ln -sfn "$src" "$dest"
   echo "Linked $dest -> $src"
 }
 
@@ -42,7 +42,7 @@ config_items=(
   "dunst"
   "avizo"
   "codeforces_test.sh"
-    "kitty"
+  "kitty"
 )
 
 # Ensure ~/.config exists
