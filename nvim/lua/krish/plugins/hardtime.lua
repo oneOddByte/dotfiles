@@ -1,0 +1,22 @@
+return {
+	-- 	"m4xshen/hardtime.nvim",
+	-- 	event = "VeryLazy",
+	-- 	cmd = "Hardtime",
+	-- 	dependencies = { "MunifTanjim/nui.nvim" },
+	-- 	opts = {
+	-- 		-- Keep existing mouse behavior intact (options.lua leaves mouse enabled).
+	-- 		disable_mouse = false,
+	-- 		-- Disable in UI/navigation buffers used by this config (merges with defaults).
+	-- 		disabled_filetypes = {
+	-- 			["aerial"] = true,
+	-- 			["checkhealth"] = true,
+	-- 			["DiffviewFiles"] = true,
+	-- 			["DiffviewFileHistory"] = true,
+	-- 			["noice"] = true,
+	-- 			["notify"] = true,
+	-- 			["TelescopePrompt"] = true,
+	-- 			["trouble"] = true,
+	-- 			["undotree"] = true,
+	-- 		},
+	-- 	},
+}

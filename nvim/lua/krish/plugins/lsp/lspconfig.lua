@@ -3,7 +3,6 @@ return {
 
 	-- event = { "BufReadPre", "BufNewFile" },
 	event = "VeryLazy",
-	cmd = { "LspInfo" },
 
 	dependencies = {
 		"hrsh7th/cmp-nvim-lsp",
@@ -25,81 +24,163 @@ return {
 		-- Neovim Lua LSP helper
 		require("neodev").setup()
 
-		-- Capabilities for autocompletion
-		local capabilities = require("cmp_nvim_lsp").default_capabilities()
+		-- Capabilities for autocompletion (merges cmp-nvim-lsp capabilities into defaults)
+		local capabilities = vim.tbl_deep_extend(
+			"force",
+			vim.lsp.protocol.make_client_capabilities(),
+			require("cmp_nvim_lsp").default_capabilities()
+		)
 
 		-- Mason setup
 		require("mason").setup()
 
-		-- Mason LSPConfig setup
+		-- mason-lspconfig: only used for ensure_installed + :LspInstall command
+		-- automatic_enable is disabled because we configure servers manually below
 		require("mason-lspconfig").setup({
 			ensure_installed = {
 				"clangd",
 				"lua_ls",
 				"emmet_ls",
 				"pyright",
-				-- "yls_yara", -- Uncomment if you want this
+				"arduino_language_server",
+				"gopls",
 			},
-			on_setup = function(server_name)
-				local lspconfig = require("lspconfig")
+			automatic_enable = false,
+		})
 
-				if server_name == "clangd" then
-					lspconfig.clangd.setup({
-						capabilities = capabilities,
-						cmd = {
-							"clangd",
-							"--background-index",
-							"--clang-tidy",
-							"--completion-style=detailed",
-							"--header-insertion=iwyu",
-						},
-						filetypes = { "c", "cpp", "objc", "objcpp" },
-						root_dir = lspconfig.util.root_pattern("compile_commands.json", "compile_flags.txt", ".git"),
-					})
-				elseif server_name == "pyright" then
-					lspconfig.pyright.setup({
-						capabilities = capabilities,
-						filetypes = { "python" },
-						flags = {
-							debounce_text_changes = 150,
-						},
-					})
-				elseif server_name == "ruff" then
-					lspconfig.ruff.setup({
-						capabilities = capabilities,
-						on_init = function(client)
-							client.offset_encoding = "utf-16"
-						end,
-					})
-				elseif server_name == "sqls" then
-					lspconfig.sqls.setup({
-						capabilities = capabilities,
-						on_attach = function(client, bufnr)
-							-- 🚫 Disable formatting
-							client.server_capabilities.documentFormattingProvider = false
-							client.server_capabilities.documentRangeFormattingProvider = false
-						end,
-						settings = {
-							sqls = {
-								connections = {}, -- leave empty or configure actual DBs
-							},
-						},
-					})
-				else
-					lspconfig[server_name].setup({
-						capabilities = capabilities,
-					})
-				end
+		-- ── Server configurations via vim.lsp.config (nvim 0.11+ API) ──────────
+
+		vim.lsp.config("clangd", {
+			capabilities = capabilities,
+			cmd = {
+				"clangd",
+				"--background-index",
+				"--clang-tidy",
+				"--completion-style=detailed",
+				"--header-insertion=iwyu",
+			},
+			filetypes = { "c", "cpp", "objc", "objcpp" },
+			root_markers = { "compile_commands.json", "compile_flags.txt", ".git" },
+		})
+
+		vim.lsp.config("pyright", {
+			capabilities = capabilities,
+			filetypes = { "python" },
+			flags = {
+				debounce_text_changes = 150,
+			},
+		})
+
+		vim.lsp.config("ruff", {
+			capabilities = capabilities,
+			on_init = function(client)
+				client.offset_encoding = "utf-16"
 			end,
 		})
 
-		-- LspAttach autocommand for keymaps
+		vim.lsp.config("sqls", {
+			capabilities = capabilities,
+			on_attach = function(client, bufnr)
+				-- 🚫 Disable formatting
+				client.server_capabilities.documentFormattingProvider = false
+				client.server_capabilities.documentRangeFormattingProvider = false
+			end,
+			settings = {
+				sqls = {
+					connections = {}, -- leave empty or configure actual DBs
+				},
+			},
+		})
+
+		vim.lsp.config("lua_ls", {
+			capabilities = capabilities,
+			on_init = function(client)
+				-- Configure lua_ls for Neovim development
+				local path = client.workspace_folders
+					and client.workspace_folders[1]
+					and client.workspace_folders[1].name
+				if
+					not path
+					or path == vim.fn.stdpath("config")
+					or not (vim.uv.fs_stat(path .. "/.luarc.json") or vim.uv.fs_stat(path .. "/.luarc.jsonc"))
+				then
+					client.config.settings = vim.tbl_deep_extend("force", client.config.settings or {}, {
+						Lua = {
+							runtime = { version = "LuaJIT" },
+							workspace = {
+								checkThirdParty = false,
+								library = { vim.env.VIMRUNTIME },
+							},
+						},
+					})
+				end
+			end,
+			settings = { Lua = {} },
+		})
+
+		vim.lsp.config("emmet_ls", {
+			capabilities = capabilities,
+		})
+
+		vim.lsp.config("gopls", {
+			capabilities = capabilities,
+			settings = {
+				gopls = {
+					analyses = {
+						unusedparams = true,
+					},
+					staticcheck = true,
+					gofumpt = true,
+				},
+			},
+		})
+
+		local arduino_capabilities = vim.deepcopy(capabilities)
+		if arduino_capabilities.workspace then
+			arduino_capabilities.workspace.semanticTokens = nil
+		end
+		if arduino_capabilities.textDocument then
+			arduino_capabilities.textDocument.semanticTokens = nil
+		end
+
+		vim.lsp.config("arduino_language_server", {
+			capabilities = arduino_capabilities,
+			cmd = {
+				"arduino-language-server",
+				"-cli-config",
+				vim.fn.expand("~/.arduino15/arduino-cli.yaml"),
+				"-cli",
+				vim.fn.expand("~/.local/bin/arduino-cli"),
+				"-clangd",
+				vim.fn.expand("~/.local/share/nvim/mason/bin/clangd"),
+				"-fqbn",
+				"esp32:esp32:esp32doit-devkit-v1",
+			},
+			filetypes = { "arduino" },
+			root_markers = { "sketch.yaml", "*.ino", ".git" },
+			on_init = function(client)
+				client.server_capabilities.semanticTokensProvider = nil
+				client.server_capabilities.documentFormattingProvider = false
+				client.server_capabilities.documentRangeFormattingProvider = false
+			end,
+		})
+
+		-- ── Enable all configured servers ────────────────────────────────────────
+		vim.lsp.enable({
+			"clangd",
+			"pyright",
+			"ruff",
+			"sqls",
+			"lua_ls",
+			"emmet_ls",
+			"gopls",
+			"arduino_language_server",
+		})
+
+		-- ── LspAttach: keymaps set on every LSP buffer attach ───────────────────
 		vim.api.nvim_create_autocmd("LspAttach", {
 			group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
 			callback = function(ev)
-				local client = vim.lsp.get_client_by_id(ev.data.client_id)
-				local encoding = client and client.offset_encoding or "utf-16"
-
 				local opts = { buffer = ev.buf, silent = true }
 
 				opts.desc = "Show LSP references"

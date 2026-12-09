@@ -1,0 +1,13 @@
+[Unit]
+Description=Tmux Server
+Documentation=man:tmux(1)
+After=network.target
+
+[Service]
+Type=forking
+Restart=on-failure
+ExecStart=/usr/bin/tmux new-session -s default -d
+ExecStop=-/usr/bin/tmux kill-server
+
+[Install]
+WantedBy=default.target

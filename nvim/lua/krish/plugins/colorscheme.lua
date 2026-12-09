@@ -262,4 +262,43 @@ return {
 			vim.cmd.colorscheme("nordic")
 		end,
 	},
+
+	{
+		"vimcolorschemes/olive-crt.nvim",
+		cmd = "CustomColorschemeOlive",
+		lazy = true,
+		priority = 1000,
+		config = function()
+			require("olive_crt").setup({
+				transparent = false,
+			})
+			-- Load the colorscheme
+			vim.cmd([[colorscheme olive-crt]])
+		end,
+	},
+
+	{
+		"nanotech/jellybeans.vim",
+		cmd = "CustomColorschemeJellybeans",
+		lazy = true,
+		priority = 1000,
+		config = function()
+			-- Load the colorscheme
+			vim.cmd([[colorscheme jellybeans]])
+		end,
+	},
+
+	{
+		"vague-theme/vague.nvim",
+		cmd = "CustomColorschemeVague",
+		lazy = true,
+		priority = 1000,
+		config = function()
+			require("vague").setup({
+				transparent = false,
+			})
+			-- Load the colorscheme
+			vim.cmd([[colorscheme vague]])
+		end,
+	},
 }

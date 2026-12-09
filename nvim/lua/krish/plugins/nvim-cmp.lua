@@ -30,6 +30,23 @@ return {
 	},
 
 	config = function()
+		-- Neovim 0.12 compatibility: sanitize LSP responses (vim.NIL / non-tables)
+		local ok_cmp_lsp, cmp_lsp_source = pcall(require, "cmp_nvim_lsp.source")
+		if ok_cmp_lsp and cmp_lsp_source and cmp_lsp_source.complete then
+			local orig_complete = cmp_lsp_source.complete
+			cmp_lsp_source.complete = function(self, params, callback)
+				orig_complete(self, params, function(response)
+					if type(response) ~= "table" then
+						response = {}
+					end
+					if type(response.items) ~= "table" then
+						response.items = nil
+					end
+					callback(response)
+				end)
+			end
+		end
+
 		local cmp = require("cmp")
 
 		local luasnip = require("luasnip")
@@ -90,14 +107,16 @@ return {
 				end,
 			},
 			mapping = cmp.mapping.preset.insert({
+				["<C-k>"] = cmp.mapping.select_prev_item(), -- previous suggestion
+				["<C-j>"] = cmp.mapping.select_next_item(), -- next suggestion
 				["<M-k>"] = cmp.mapping.select_prev_item(), -- previous suggestion
 				["<M-j>"] = cmp.mapping.select_next_item(), -- next suggestion
 				["<C-b>"] = cmp.mapping.scroll_docs(-4),
 				["<C-f>"] = cmp.mapping.scroll_docs(4),
 				["<C-Space>"] = cmp.mapping.complete(), -- show completion suggestions
 				["<C-e>"] = cmp.mapping.abort(), -- close completion window
-				-- ["<CR>"] = cmp.mapping.confirm({ select = false }),
-				["<Tab>"] = cmp.mapping.confirm({ select = false }), -- Keep your existing Tab behavior
+				["<CR>"] = cmp.mapping.confirm({ select = false }), -- confirm selection with Enter
+				["<Tab>"] = cmp.mapping.confirm({ select = false }), -- confirm selection with Tab
 			}),
 			-- sources for autocompletion
 			sources = cmp.config.sources(vim.tbl_filter(function(s)

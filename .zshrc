@@ -96,6 +96,9 @@ alias gpuoff='sudo envycontrol -s integrated'
 
 alias cf='~/.config/codeforces_test.sh'
 
+alias mininet='~/College/sem6/sdn/run-mininet.sh'
+alias mininet-ssh='ssh -X -p 2222 mininet@localhost'
+
 
 bindkey -v
 
@@ -125,3 +128,6 @@ export PATH=/home/krish/.opencode/bin:$PATH
 
 # Added by Antigravity CLI installer
 export PATH="/home/krish/.local/bin:$PATH"
+
+
+export CLASSPATH=".:/usr/share/java/antlr-complete.jar:$CLASSPATH"

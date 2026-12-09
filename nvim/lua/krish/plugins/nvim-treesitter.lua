@@ -9,6 +9,9 @@ return {
 			"nvim-treesitter/nvim-treesitter-textobjects",
 		},
 		init = function()
+			-- Map filetypes to tree-sitter parsers
+			vim.treesitter.language.register("cpp", { "arduino", "ino" })
+
 			-- Enable highlighting + indentation for every filetype
 			vim.api.nvim_create_autocmd("FileType", {
 				callback = function(ev)
@@ -55,10 +58,14 @@ return {
 			-- nvim-ts-autotag is now configured standalone
 			require("nvim-ts-autotag").setup()
 
-			-- Incremental selection is now built into Neovim; set it up via the API
-			vim.keymap.set("n", "<C-space>", function()
-				vim.treesitter.node_select()
-			end, { desc = "Init treesitter selection" })
+			-- Incremental selection via Neovim built-in Tree-sitter API
+			vim.keymap.set({ "n", "x" }, "<C-space>", function()
+				vim.treesitter.select("parent")
+			end, { desc = "Init or expand treesitter selection" })
+
+			vim.keymap.set("x", "<bs>", function()
+				vim.treesitter.select("child")
+			end, { desc = "Shrink treesitter selection" })
 		end,
 	},
 	{

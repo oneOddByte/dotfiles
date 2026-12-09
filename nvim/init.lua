@@ -8,6 +8,9 @@ vim.fn.ft_to_lang = function(ft)
 	return vim.treesitter.language.get_lang(ft) or ft
 end
 
+-- Map filetypes to tree-sitter parsers so .ino/arduino files use the cpp parser
+vim.treesitter.language.register("cpp", { "arduino", "ino" })
+
 -- Autocmd to explicitly set filetype for common image extensions.
 -- This runs *before* the buffer is read, ensuring the filetype is set early.
 vim.api.nvim_create_autocmd("BufReadPre", {
@@ -126,10 +129,12 @@ local clients = vim.lsp.get_clients()
 -- vim.cmd("colorscheme everforest")
 -- vim.cmd("colorscheme nordic")
 -- vim.cmd("colorscheme rose-pine-main")
+-- vim.cmd("colorscheme rose-pine-moon")
 -- vim.cmd("colorscheme github_dark_tritanopia")
 -- vim.cmd("colorscheme github_dark")
 -- vim.cmd("colorscheme rose-pine-moon")
 vim.cmd("colorscheme kanagawa-wave")
+-- vim.cmd("colorscheme vague")
 -- vim.cmd("colorscheme catppuccin-mocha")
 -- vim.cmd("colorscheme tokyonight-night")
 -- vim.cmd("colorscheme gyokuro")

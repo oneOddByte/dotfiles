@@ -203,8 +203,11 @@ local function view_image(file)
 		return
 	end
 
-	-- Kitty or other: display in floating mini terminal
-	open_image_terminal(file)
+	-- force xdg-open for all
+	vim.fn.jobstart({ "xdg-open", file }, { detach = true })
+	return
+		-- Kitty or other: display in floating mini terminal
+		open_image_terminal(file)
 end
 
 function M.compile_and_run()

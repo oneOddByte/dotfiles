@@ -57,6 +57,10 @@ done
 mkdir -p "$HOME/.ssh" 2> /dev/null
 backup_and_link "$DOTFILES_DIR/.ssh/config" "$HOME/.ssh/config"
 
+# Handle systemd user units separately
+mkdir -p "$CONFIG_DIR/systemd/user" 2> /dev/null
+backup_and_link "$DOTFILES_DIR/tmux/tmux.service" "$CONFIG_DIR/systemd/user/tmux.service"
+
 # Symlink config folders in ~/.config
 for item in "${config_items[@]}"; do
   backup_and_link "$DOTFILES_DIR/$item" "$CONFIG_DIR/$item"
