@@ -1,0 +1,35 @@
+MenuBar=Disabled
+
+[Desktop Entry]
+FullScreen=false
+shouldShowMenuBarComingFromFullScreen=false
+shouldShowToolBarComingFromFullScreen=true
+
+[General]
+LockSidebar=true
+ShowSidebar=false
+
+[MainWindow]
+MenuBar=Disabled
+
+[Recent Files]
+File1[$e]=$HOME/College/sem5/embedded/postMidsem/UART_TX.pdf
+File10[$e]=$HOME/Downloads/tt.pdf
+File2[$e]=$HOME/College/sem5/embedded/postMidsem/UART_TX_RX.pdf
+File3[$e]=$HOME/College/sem5/tt.pdf
+File4[$e]=$HOME/Dev/Martin-Kleppmann---Designing-Data-Intensive-Applications_-O’Reilly-Media-(2017).pdf
+File5[$e]=$HOME/Dev/designing-data-intensive-applications-2.pdf
+File6[$e]=$HOME/College/clg_data/resume/output/Krishanth_K_Resume_AI_Infra.pdf
+File7[$e]=$HOME/College/sem6/distributed_systems/MOCK TEST.pdf
+File8[$e]=$HOME/College/clg_data/resume/output/Krishanth_K_Resume.pdf
+File9[$e]=$HOME/College/sem6/distributed_systems/templates/mpi_exam_cheatsheet.pdf
+Name1[$e]=UART_TX.pdf
+Name10[$e]=tt.pdf
+Name2[$e]=UART_TX_RX.pdf
+Name3[$e]=tt.pdf
+Name4[$e]=Martin-Kleppmann---Designing-Data-Intensive-Applications_-O’Reilly-Media-(2017).pdf
+Name5[$e]=designing-data-intensive-applications-2.pdf
+Name6[$e]=Krishanth_K_Resume_AI_Infra.pdf
+Name7[$e]=MOCK TEST.pdf
+Name8[$e]=Krishanth_K_Resume.pdf
+Name9[$e]=mpi_exam_cheatsheet.pdf

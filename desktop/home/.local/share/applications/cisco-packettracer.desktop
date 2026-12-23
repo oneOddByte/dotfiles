@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Cisco Packet Tracer
+Comment=Cisco Networking Academy Simulation Tool
+Exec=/usr/local/bin/packettracer %f
+Icon=cisco-packettracer
+Terminal=false
+Type=Application
+Categories=Education;Network;Science;
+MimeType=application/x-pkt;application/x-pka;application/x-pkz;
+StartupWMClass=PacketTracer

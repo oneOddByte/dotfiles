@@ -1,0 +1,5 @@
+[Plugins]
+krunner_webshortcutsEnabled=false
+
+[Plugins][Favorites]
+plugins=krunner_sessions,krunner_services,krunner_recentdocuments,baloosearch,locations,helprunner

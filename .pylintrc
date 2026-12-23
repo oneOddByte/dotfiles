@@ -1,31 +1,34 @@
-[MASTER]
-ignore=tests,migrations,venv,.venv,__pycache__
-jobs=2  # run 4 processes in parallel (adjust to your CPU cores)
-extension-pkg-allow-list=cv2
+[MAIN]
+ignore=tests,migrations,venv,.venv,
+__pycache__,node_modules,ui
+# Adjust to your CPU cores (0 = auto-detect)
+jobs=2
+init-hook=import sys;
+sys.path.insert(0, ".");
+sys.path.insert(0,
+"/home/krish/.pyenv/versions/idea-v
+env/lib/python3.14/site-packages")
 
 [MESSAGES CONTROL]
 disable=
-    invalid-name,  ; invalid name
-    C0301,    line-too-long  ;
-    C0114,  ; missing module docstring
-    C0115,  ; missing class docstring
-    C0116,  ; missing function docstring
-    R0903,  ; too few public methods (useful to disable if you have many simple classes)
-    R1705,  ;  no-else-return
-    W0511,  ; fixme warnings
-    W0621,  ; redefined-outer-name
-    E0401   ; import-error
-    W1514   ; unspecified-encoding
+    invalid-name,
+    missing-module-docstring,
+    missing-class-docstring,
+    missing-function-docstring,
+    too-few-public-methods,
+    no-else-return,
+    fixme,
+    redefined-outer-name,
+    unspecified-encoding
 
 [REPORTS]
-reports=no  # disable full report to speed up
-score=no    # disable score display
-
-[TYPECHECK]
-ignored-modules=some_heavy_module_you_dont_want_to_check
+# Disable full report and score
+display
+reports=no
+score=no
 
 [FORMAT]
-max-line-length=100  # adjust if you want
+max-line-length=100
 
 [SIMILARITIES]
 min-similarity-lines=4

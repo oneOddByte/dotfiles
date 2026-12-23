@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+	<mime-type type="application/x-pksz">
+		<comment>Packet Tracer Activity Sequence Package file type</comment>
+		<glob pattern="*.pksz"/>
+	</mime-type>
+</mime-info>
+

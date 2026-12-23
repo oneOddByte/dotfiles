@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Odysseus
+Comment=Self-hosted AI workspace
+Exec=/home/krish/Dev/odysseus/launch.sh
+Icon=/home/krish/Dev/odysseus/static/icons/icon-512.png
+Terminal=false
+Categories=Network;Chat;Office;
+Keywords=ai;llm;chat;ollama;
+StartupWMClass=odysseus

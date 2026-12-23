@@ -283,7 +283,7 @@ function M.compile_and_run()
 	})[ext]
 
 	-- 5. Media Handling (Images/Video/PDF)
-	local is_image = (ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "webp" or ext == "gif")
+	local is_image = (ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "webp" or ext == "gif" or ext == "svg")
 	local is_video = (ext == "mp4" or ext == "mkv" or ext == "mov")
 
 	if not cmd then

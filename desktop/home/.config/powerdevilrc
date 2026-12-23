@@ -1,0 +1,17 @@
+[AC][Performance]
+PowerProfile=performance
+
+[Battery][Display]
+DimDisplayIdleTimeoutSec=60
+TurnOffDisplayIdleTimeoutSec=120
+TurnOffDisplayIdleTimeoutWhenLockedSec=20
+
+[Battery][Keyboard]
+KeyboardBrightness=0
+UseProfileSpecificKeyboardBrightness=true
+
+[Battery][Performance]
+PowerProfile=power-saver
+
+[Inhibitions]
+BlockedInhibitions=/opt/brave-bin/brave:Download in progress

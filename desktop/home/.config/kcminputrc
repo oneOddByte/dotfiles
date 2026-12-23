@@ -1,0 +1,10 @@
+[Keyboard]
+NumLock=0
+
+[Libinput][10182][301][quickspi-hid 27C6:012D]
+Enabled=false
+
+[Libinput][1267][13053][ELAN06FA:00 04F3:32FD Touchpad]
+Enabled=true
+NaturalScroll=true
+ScrollFactor=0.5

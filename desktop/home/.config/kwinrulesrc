@@ -1,0 +1,54 @@
+[105634e6-bb1d-4644-a1ef-927cdac505cb]
+Description=Application settings for com.mitchellh.ghostty
+decorationpolicy=none
+decorationpolicyrule=2
+opacityactive=95
+opacityactiverule=2
+opacityinactive=85
+opacityinactiverule=2
+wmclass=ghostty com.mitchellh.ghostty
+wmclasscomplete=true
+wmclassmatch=1
+
+[204b7249-259a-49ca-b605-5c2a93619181]
+Description=kitty
+decorationpolicy=none
+decorationpolicyrule=2
+desktopfile=kitty
+desktopfilerule=3
+opacityinactive=92
+opacityinactiverule=2
+wmclass=kitty
+wmclassmatch=1
+
+[6a7d771b-aa2f-4a07-a772-f811e1a3675e]
+Description=Window settings for brave
+above=true
+aboverule=3
+desktops=\\0
+desktopsrule=3
+title=Picture in picture
+titlematch=1
+types=1
+wmclass=brave
+wmclassmatch=1
+
+[General]
+Order=steam,105634e6-bb1d-4644-a1ef-927cdac505cb,204b7249-259a-49ca-b605-5c2a93619181,6a7d771b-aa2f-4a07-a772-f811e1a3675e,e512493b-76ce-4b45-a1c6-18355ea9e70a
+
+[e512493b-76ce-4b45-a1c6-18355ea9e70a]
+Description=Copy of Window settings for brave
+above=true
+aboverule=3
+desktops=\\0
+desktopsrule=3
+position=0,0
+positionrule=3
+size=300,600
+sizerule=3
+title=Picture in picture
+titlematch=1
+types=1
+wmclass=brave brave-browser
+wmclasscomplete=true
+wmclassmatch=1

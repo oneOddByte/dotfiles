@@ -1,0 +1,6 @@
+[Desktop Entry]
+Exec=/home/krish/.config/kwin/startup.sh
+Icon=text-x-generic
+Name=startup.sh
+Type=Application
+X-KDE-AutostartScript=true

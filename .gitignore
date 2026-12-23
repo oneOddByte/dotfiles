@@ -4,6 +4,12 @@ tmux/plugins/*
 .ssh/*
 !.ssh/config
 
-fonts/
+/fonts/
+/desktop/home/Pictures/
+/desktop/home/.local/share/fonts/
+/desktop/home/.local/share/icons/
+/desktop/home/.local/share/plasma/comics/snoopy/icon.png
+/desktop/home/.local/share/mime/*
+!/desktop/home/.local/share/mime/packages/
 
 tmux/resurrect/*.txt

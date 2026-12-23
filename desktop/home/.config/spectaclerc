@@ -1,0 +1,21 @@
+[Annotations]
+annotationToolType=11
+textFontColor=255,0,0
+
+[General]
+clipboardGroup=PostScreenshotCopyImage
+ocrLanguages=afr
+
+[ImageSave]
+lastImageSaveAsLocation=file:///home/krish/College/sem5/networks/screenshots/Screenshot_20261217_222517.png
+lastImageSaveLocation=file:///home/krish/College/sem5/networks/screenshots/Screenshot_20261217_222517.png
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+translatedScreencastsFolder=Screencasts
+
+[ViewerWindow]
+1829x1143 screen: Height=565
+1829x1143 screen: Width=453
+1882x1176 screen: Height=1168
+1882x1176 screen: Width=935

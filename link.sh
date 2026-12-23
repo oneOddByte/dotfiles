@@ -1,20 +1,25 @@
 #!/bin/bash
 set -e
 
-DOTFILES_DIR="$HOME/.dotfiles"
+DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$HOME/.config"
-BIN_DIR="$HOME/.local/bin/"
 
 backup_and_link() {
   local src=$1
   local dest=$2
+  local backup
 
-  if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-    echo "Backing up existing $dest to ${dest}.backup"
-    mv "$dest" "${dest}.backup"
+  if [ -L "$dest" ] && [ "$(readlink -- "$dest")" = "$src" ]; then
+    return
   fi
 
-  ln -sfn "$src" "$dest"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    backup=$(mktemp -d "${dest}.backup.XXXXXX")
+    echo "Backing up $dest to $backup/"
+    mv -- "$dest" "$backup/"
+  fi
+
+  ln -sT -- "$src" "$dest"
   echo "Linked $dest -> $src"
 }
 
@@ -53,9 +58,11 @@ for item in "${home_items[@]}"; do
   backup_and_link "$DOTFILES_DIR/$item" "$HOME/$item"
 done
 
-# Handle .ssh/config file separately
-mkdir -p "$HOME/.ssh" 2> /dev/null
-backup_and_link "$DOTFILES_DIR/.ssh/config" "$HOME/.ssh/config"
+# Link SSH config only when a local source exists.
+if [ -f "$DOTFILES_DIR/.ssh/config" ]; then
+  mkdir -p -m 700 "$HOME/.ssh"
+  backup_and_link "$DOTFILES_DIR/.ssh/config" "$HOME/.ssh/config"
+fi
 
 # Handle systemd user units separately
 mkdir -p "$CONFIG_DIR/systemd/user" 2> /dev/null

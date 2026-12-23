@@ -1,0 +1,11 @@
+{
+    "outputs": [
+        {
+            "id": "d980373fbaa38e11928973e5cffb7a61",
+            "metadata": {
+                "name": "eDP-1"
+            },
+            "vrrpolicy": 2
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Exec=/home/krish/.config/kwin/mute.sh
+Name=mute
+NoDisplay=true
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true

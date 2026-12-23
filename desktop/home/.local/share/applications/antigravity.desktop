@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Antigravity IDE
+Comment=Develop software without gravity
+Exec=/usr/bin/antigravity
+Icon=antigravity-ide
+StartupWMClass=antigravity-ide
+Terminal=false
+Categories=Development;IDE;

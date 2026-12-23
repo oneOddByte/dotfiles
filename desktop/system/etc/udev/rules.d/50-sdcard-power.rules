@@ -1,0 +1,2 @@
+# Remove O2 Micro SD reader from PCI bus to save power
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x1217", ATTR{remove}="1"

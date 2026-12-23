@@ -1,0 +1,4 @@
+#!/bin/sh
+export PATH="$HOME/.local/bin:$PATH"
+export QT_QPA_PLATFORM=xcb
+exec /usr/lib/packettracer/packettracer.AppImage "$@"

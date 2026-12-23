@@ -1,0 +1,40 @@
+MenuBar=Disabled
+
+[General]
+LastUsedVersion=210800
+SideBarPage=operations
+
+[ImageView]
+ThumbnailSplitterSizes=367,105
+
+[MainWindow]
+MenuBar=Disabled
+
+[Print]
+PrintHeight=9.06
+
+[Recent Files]
+File1[$e]=$HOME/Dev/ble-attendance/docs/sequence_diagram.png
+File10[$e]=$HOME/Pictures/wallhaven-poo2mp_3200x2000.png
+File2[$e]=$HOME/Dev/idea-council/diagrams/architecture.png
+File3[$e]=$HOME/College/sem6/distributed_systems/lab2 (25.11.2026)/WhatsApp Unknown 2026-11-25 at 9.12.05 AM/WhatsApp Image 2026-11-25 at 9.11.41 AM.jpeg
+File4[$e]=$HOME/Dev/idea-council/diagrams/architecture.svg
+File5[$e]=$HOME/College/sem6/distributed_systems/lab2/WhatsApp Image 2026-11-25 at 9.11.39 AM.jpeg
+File6[$e]=$HOME/Pictures/wallhaven-qr5wvl_3200x2000.png
+File7[$e]=$HOME/Pictures/wallhaven-7jmmzv_3200x2000.png
+File8[$e]=$HOME/Pictures/wallhaven-9o98r1_3200x2000.png
+File9[$e]=$HOME/Pictures/wallhaven-8g9qy1_3200x2000.png
+Name1[$e]=sequence_diagram.png
+Name10[$e]=wallhaven-poo2mp_3200x2000.png
+Name2[$e]=architecture.png
+Name3[$e]=WhatsApp Image 2026-11-25 at 9.11.41 AM.jpeg
+Name4[$e]=architecture.svg
+Name5[$e]=WhatsApp Image 2026-11-25 at 9.11.39 AM.jpeg
+Name6[$e]=wallhaven-qr5wvl_3200x2000.png
+Name7[$e]=wallhaven-7jmmzv_3200x2000.png
+Name8[$e]=wallhaven-9o98r1_3200x2000.png
+Name9[$e]=wallhaven-8g9qy1_3200x2000.png
+
+[SideBar]
+InformationSplitterSizes=220,255
+SideBarSplitterSizes=227,680
